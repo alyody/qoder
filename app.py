@@ -512,34 +512,6 @@ def save_form_submission(form_type, form_data):
         json.dump(form_data, f, indent=2, default=str)
     
     return filename
-    """Calculate leave entitlements based on employee data and handbook policies"""
-    years_of_service = employee_data['years_of_service']
-    probation_completed = employee_data['probation_completed']
-    
-    # Annual Leave Calculation
-    if years_of_service >= 1:
-        annual_leave_entitlement = 22
-    else:
-        annual_leave_entitlement = 20
-    
-    # Sick Leave Calculation
-    if probation_completed:
-        sick_leave_entitlement = 90
-    else:
-        sick_leave_entitlement = 0
-    
-    return {
-        'annual_leave': {
-            'entitlement': annual_leave_entitlement,
-            'taken': employee_data['annual_leave_taken'],
-            'remaining': annual_leave_entitlement - employee_data['annual_leave_taken']
-        },
-        'sick_leave': {
-            'entitlement': sick_leave_entitlement,
-            'taken': employee_data['sick_leave_taken'],
-            'remaining': sick_leave_entitlement - employee_data['sick_leave_taken']
-        }
-    }
 
 def process_user_query(query):
     """Process user query and return appropriate response with smart leave detection"""
@@ -697,129 +669,129 @@ if st.session_state.app_mode == "HR Assistant":
     </div>
     """, unsafe_allow_html=True)
 
-# Sidebar for employee selection
-st.sidebar.title("👤 Employee Login")
-employee_options = ['Select Employee'] + [emp_data['name'] for emp_data in EMPLOYEE_DATA.values()]
-selected_employee = st.sidebar.selectbox("Choose your profile:", employee_options)
+    # Sidebar for employee selection
+    st.sidebar.title("👤 Employee Login")
+    employee_options = ['Select Employee'] + [emp_data['name'] for emp_data in EMPLOYEE_DATA.values()]
+    selected_employee = st.sidebar.selectbox("Choose your profile:", employee_options)
 
-if selected_employee != 'Select Employee':
-    # Find employee data
-    employee_key = None
-    for key, data in EMPLOYEE_DATA.items():
-        if data['name'] == selected_employee:
-            employee_key = key
-            break
-    
-    if employee_key:
-        st.session_state.current_employee = selected_employee
-        st.session_state.employee_data = EMPLOYEE_DATA[employee_key]
+    if selected_employee != 'Select Employee':
+        # Find employee data
+        employee_key = None
+        for key, data in EMPLOYEE_DATA.items():
+            if data['name'] == selected_employee:
+                employee_key = key
+                break
         
-        # Show employee info in sidebar
-        emp_data = st.session_state.employee_data
-        st.sidebar.markdown("---")
-        st.sidebar.markdown(f"**👋 Welcome, {emp_data['name']}!**")
-        st.sidebar.markdown(f"""
-        **📋 Your Details:**
-        • Department: {emp_data['department']}
-        • Position: {emp_data['position']}
-        • Employee ID: {emp_data['employee_id']}
-        • Years of Service: {emp_data['years_of_service']} years
-        """)
-        
-        # Quick leave balance
-        leave_data = calculate_leave_entitlements(emp_data)
-        st.sidebar.markdown(f"""
-        **📅 Quick Leave Balance:**
-        • Annual: {leave_data['annual_leave']['remaining']} days
-        • Sick: {leave_data['sick_leave']['remaining']} days
-        """)
+        if employee_key:
+            st.session_state.current_employee = selected_employee
+            st.session_state.employee_data = EMPLOYEE_DATA[employee_key]
+            
+            # Show employee info in sidebar
+            emp_data = st.session_state.employee_data
+            st.sidebar.markdown("---")
+            st.sidebar.markdown(f"**👋 Welcome, {emp_data['name']}!**")
+            st.sidebar.markdown(f"""
+            **📋 Your Details:**
+            • Department: {emp_data['department']}
+            • Position: {emp_data['position']}
+            • Employee ID: {emp_data['employee_id']}
+            • Years of Service: {emp_data['years_of_service']} years
+            """)
+            
+            # Quick leave balance
+            leave_data = calculate_leave_entitlements(emp_data)
+            st.sidebar.markdown(f"""
+            **📅 Quick Leave Balance:**
+            • Annual: {leave_data['annual_leave']['remaining']} days
+            • Sick: {leave_data['sick_leave']['remaining']} days
+            """)
 
-# Main content area
-st.markdown("### 🚀 Quick Topics:")
+    # Main content area
+    st.markdown("### 🚀 Quick Topics:")
 
-topic_cols = st.columns(3)
-with topic_cols[0]:
-    if st.button("🕒 Working Hours"):
-        response = process_user_query("working hours")
-        st.session_state.messages.append({"role": "user", "content": "Working Hours"})
-        st.session_state.messages.append({"role": "assistant", "content": response})
-        st.rerun()
+    topic_cols = st.columns(3)
+    with topic_cols[0]:
+        if st.button("🕒 Working Hours"):
+            response = process_user_query("working hours")
+            st.session_state.messages.append({"role": "user", "content": "Working Hours"})
+            st.session_state.messages.append({"role": "assistant", "content": response})
+            st.rerun()
 
-with topic_cols[1]:
-    if st.button("🏖️ Annual Leave"):
-        response = process_user_query("annual leave")
-        st.session_state.messages.append({"role": "user", "content": "Annual Leave"})
-        st.session_state.messages.append({"role": "assistant", "content": response})
-        st.rerun()
+    with topic_cols[1]:
+        if st.button("🏖️ Annual Leave"):
+            response = process_user_query("annual leave")
+            st.session_state.messages.append({"role": "user", "content": "Annual Leave"})
+            st.session_state.messages.append({"role": "assistant", "content": response})
+            st.rerun()
 
-with topic_cols[2]:
-    if st.button("🏥 Sick Leave"):
-        response = process_user_query("sick leave")
-        st.session_state.messages.append({"role": "user", "content": "Sick Leave"})
-        st.session_state.messages.append({"role": "assistant", "content": response})
-        st.rerun()
+    with topic_cols[2]:
+        if st.button("🏥 Sick Leave"):
+            response = process_user_query("sick leave")
+            st.session_state.messages.append({"role": "user", "content": "Sick Leave"})
+            st.session_state.messages.append({"role": "assistant", "content": response})
+            st.rerun()
 
-# Chat Interface
-st.markdown("---")
-st.markdown("### 💬 Ask me anything about HR policies:")
+    # Chat Interface
+    st.markdown("---")
+    st.markdown("### 💬 Ask me anything about HR policies:")
 
-# Display chat messages
-for i, message in enumerate(st.session_state.messages):
-    if message["role"] == "user":
-        st.markdown(f'<div class="user-message">{message["content"]}</div>', unsafe_allow_html=True)
-    else:
-        # Handle different response types
-        if isinstance(message["content"], dict):
-            if message["content"]["type"] == "leave_options":
-                st.markdown(f'<div class="bot-message">{message["content"]["content"]}</div>', unsafe_allow_html=True)
-                
-                # Display leave type buttons
-                leave_cols = st.columns(2)
-                with leave_cols[0]:
-                    if st.button("🏖️ Annual Leave", key=f"annual_{i}"):
-                        response = process_user_query("annual leave")
-                        st.session_state.messages.append({"role": "user", "content": "Annual Leave"})
-                        st.session_state.messages.append({"role": "assistant", "content": response})
-                        st.rerun()
-                    
-                    if st.button("👶 Maternity Leave", key=f"maternity_{i}"):
-                        response = process_user_query("maternity leave")
-                        st.session_state.messages.append({"role": "user", "content": "Maternity Leave"})
-                        st.session_state.messages.append({"role": "assistant", "content": response})
-                        st.rerun()
-                
-                with leave_cols[1]:
-                    if st.button("🏥 Sick Leave", key=f"sick_{i}"):
-                        response = process_user_query("sick leave")
-                        st.session_state.messages.append({"role": "user", "content": "Sick Leave"})
-                        st.session_state.messages.append({"role": "assistant", "content": response})
-                        st.rerun()
-                    
-                    if st.button("🍼 Bereavement Leave", key=f"bereavement_{i}"):
-                        response = process_user_query("bereavement leave")
-                        st.session_state.messages.append({"role": "user", "content": "Bereavement Leave"})
-                        st.session_state.messages.append({"role": "assistant", "content": response})
-                        st.rerun()
-            else:
-                st.markdown(f'<div class="bot-message">{message["content"]["content"]}</div>', unsafe_allow_html=True)
+    # Display chat messages
+    for i, message in enumerate(st.session_state.messages):
+        if message["role"] == "user":
+            st.markdown(f'<div class="user-message">{message["content"]}</div>', unsafe_allow_html=True)
         else:
-            # Handle string responses (backward compatibility)
-            st.markdown(f'<div class="bot-message">{message["content"]}</div>', unsafe_allow_html=True)
+            # Handle different response types
+            if isinstance(message["content"], dict):
+                if message["content"]["type"] == "leave_options":
+                    st.markdown(f'<div class="bot-message">{message["content"]["content"]}</div>', unsafe_allow_html=True)
+                    
+                    # Display leave type buttons
+                    leave_cols = st.columns(2)
+                    with leave_cols[0]:
+                        if st.button("🏖️ Annual Leave", key=f"annual_{i}"):
+                            response = process_user_query("annual leave")
+                            st.session_state.messages.append({"role": "user", "content": "Annual Leave"})
+                            st.session_state.messages.append({"role": "assistant", "content": response})
+                            st.rerun()
+                        
+                        if st.button("👶 Maternity Leave", key=f"maternity_{i}"):
+                            response = process_user_query("maternity leave")
+                            st.session_state.messages.append({"role": "user", "content": "Maternity Leave"})
+                            st.session_state.messages.append({"role": "assistant", "content": response})
+                            st.rerun()
+                    
+                    with leave_cols[1]:
+                        if st.button("🏥 Sick Leave", key=f"sick_{i}"):
+                            response = process_user_query("sick leave")
+                            st.session_state.messages.append({"role": "user", "content": "Sick Leave"})
+                            st.session_state.messages.append({"role": "assistant", "content": response})
+                            st.rerun()
+                        
+                        if st.button("🍼 Bereavement Leave", key=f"bereavement_{i}"):
+                            response = process_user_query("bereavement leave")
+                            st.session_state.messages.append({"role": "user", "content": "Bereavement Leave"})
+                            st.session_state.messages.append({"role": "assistant", "content": response})
+                            st.rerun()
+                else:
+                    st.markdown(f'<div class="bot-message">{message["content"]["content"]}</div>', unsafe_allow_html=True)
+            else:
+                # Handle string responses (backward compatibility)
+                st.markdown(f'<div class="bot-message">{message["content"]}</div>', unsafe_allow_html=True)
 
-# Chat input
-with st.form("chat_form", clear_on_submit=True):
-    user_input = st.text_input("Type your question here:", placeholder="e.g., leave, annual leave balance, or dress code")
-    submitted = st.form_submit_button("Send")
-    
-    if submitted and user_input:
-        # Add user message
-        st.session_state.messages.append({"role": "user", "content": user_input})
+    # Chat input
+    with st.form("chat_form", clear_on_submit=True):
+        user_input = st.text_input("Type your question here:", placeholder="e.g., leave, annual leave balance, or dress code")
+        submitted = st.form_submit_button("Send")
         
-        # Generate response
-        response = process_user_query(user_input)
-        st.session_state.messages.append({"role": "assistant", "content": response})
-        
-        st.rerun()
+        if submitted and user_input:
+            # Add user message
+            st.session_state.messages.append({"role": "user", "content": user_input})
+            
+            # Generate response
+            response = process_user_query(user_input)
+            st.session_state.messages.append({"role": "assistant", "content": response})
+            
+            st.rerun()
 
     # Footer
     st.markdown("""
